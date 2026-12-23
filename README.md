@@ -15,3 +15,25 @@ A few resources to get you started if this is your first Flutter project:
 For help getting started with Flutter development, view the
 [online documentation](https://docs.flutter.dev/), which offers tutorials,
 samples, guidance on mobile development, and a full API reference.
+
+
+---
+
+## Lab 3 – New Features
+
+- Favorite recipes with a separate Favorites screen.
+- Save favorite recipes using SharedPreferences.
+- Firebase integration for Android and Web.
+- Android local notification reminder.
+
+## Technologies Used
+
+- Flutter and Dart
+- TheMealDB API
+- Firebase
+- SharedPreferences
+- Flutter Local Notifications
+
+## Screenshots
+
+Application screenshots are available in the `screenshots` folder.
