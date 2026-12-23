@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../models/meal.dart';
 import '../services/api_service.dart';
+import '../services/favorites_service.dart';
 import 'recipe_details_screen.dart';
 
 class MealsScreen extends StatefulWidget {
@@ -30,6 +31,18 @@ class _MealsScreenState extends State<MealsScreen> {
     meals = apiService.getMealsByCategory(widget.categoryName);
   }
 
+  Future<void> toggleFavorite(String mealId) async {
+    bool favorite = await FavoritesService.isFavorite(mealId);
+
+    if (favorite) {
+      await FavoritesService.removeFavorite(mealId);
+    } else {
+      await FavoritesService.addFavorite(mealId);
+    }
+
+    setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -37,14 +50,11 @@ class _MealsScreenState extends State<MealsScreen> {
         title: Text(widget.categoryName),
         backgroundColor: const Color(0xFF356B50),
       ),
-
-
       body: Column(
         children: [
           Padding(
             padding: const EdgeInsets.all(12),
             child: TextField(
-
               decoration: InputDecoration(
                 hintText: 'Search recipes...',
                 hintStyle: const TextStyle(
@@ -71,7 +81,6 @@ class _MealsScreenState extends State<MealsScreen> {
                   ),
                 ),
               ),
-
               onChanged: (value) {
                 setState(() {
                   searchQuery = value.toLowerCase();
@@ -79,7 +88,6 @@ class _MealsScreenState extends State<MealsScreen> {
               },
             ),
           ),
-
           Expanded(
             child: FutureBuilder<List<Meal>>(
               future: meals,
@@ -111,17 +119,15 @@ class _MealsScreenState extends State<MealsScreen> {
                 return GridView.builder(
                   padding: const EdgeInsets.all(10),
                   itemCount: filteredMeals.length,
-
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  gridDelegate:
+                  const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 3,
                     crossAxisSpacing: 12,
                     mainAxisSpacing: 14,
                     mainAxisExtent: 165,
                   ),
-
                   itemBuilder: (context, index) {
                     final meal = filteredMeals[index];
-
 
                     return Card(
                       margin: EdgeInsets.zero,
@@ -131,57 +137,100 @@ class _MealsScreenState extends State<MealsScreen> {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),
-
-                      child: InkWell(
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => RecipeDetailsScreen(
-                                mealId: meal.id,
-                              ),
-                            ),
-                          );
-                        },
-
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Expanded(
-                              child: Image.network(
-                                meal.image,
-                                fit: BoxFit.cover,
-                                width: double.infinity,
-                                errorBuilder: (context, error, stackTrace) {
-                                  return const Center(
-                                    child: Icon(Icons.restaurant, size: 35),
-                                  );
-                                },
-                              ),
-                            ),
-
-                            Container(
-                              height: 43,
-                              alignment: Alignment.center,
-                              padding: const EdgeInsets.symmetric(horizontal: 5),
-                              color: Colors.white,
-                              child: Text(
-                                meal.name,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.bold,
-                                  color: Color(0xFF356B50),
+                      child: Stack(
+                        children: [
+                          InkWell(
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      RecipeDetailsScreen(
+                                        mealId: meal.id,
+                                      ),
                                 ),
-                              ),
+                              );
+                            },
+                            child: Column(
+                              crossAxisAlignment:
+                              CrossAxisAlignment.stretch,
+                              children: [
+                                Expanded(
+                                  child: Image.network(
+                                    meal.image,
+                                    fit: BoxFit.cover,
+                                    width: double.infinity,
+                                    errorBuilder:
+                                        (context, error, stackTrace) {
+                                      return const Center(
+                                        child: Icon(
+                                          Icons.restaurant,
+                                          size: 35,
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ),
+                                Container(
+                                  height: 43,
+                                  alignment: Alignment.center,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 5,
+                                  ),
+                                  color: Colors.white,
+                                  child: Text(
+                                    meal.name,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.bold,
+                                      color: Color(0xFF356B50),
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
+                          ),
+
+                          Positioned(
+                            top: 5,
+                            right: 5,
+                            child: FutureBuilder<bool>(
+                              future: FavoritesService.isFavorite(meal.id),
+                              builder: (context, snapshot) {
+                                bool isFavorite = snapshot.data ?? false;
+
+                                return Container(
+                                  decoration: const BoxDecoration(
+                                    color: Colors.white,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: IconButton(
+                                    padding: EdgeInsets.zero,
+                                    constraints: const BoxConstraints(
+                                      minWidth: 34,
+                                      minHeight: 34,
+                                    ),
+                                    iconSize: 21,
+                                    icon: Icon(
+                                      isFavorite
+                                          ? Icons.favorite
+                                          : Icons.favorite_border,
+                                      color: Colors.red,
+                                    ),
+                                    onPressed: () {
+                                      toggleFavorite(meal.id);
+                                    },
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                        ],
                       ),
                     );
-
                   },
                 );
               },
@@ -189,8 +238,6 @@ class _MealsScreenState extends State<MealsScreen> {
           ),
         ],
       ),
-
     );
   }
 }
-

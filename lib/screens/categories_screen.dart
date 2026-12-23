@@ -5,6 +5,8 @@ import '../models/category.dart';
 import '../services/api_service.dart';
 import '../widgets/category_card.dart';
 import 'recipe_details_screen.dart';
+import 'favorites_screen.dart';
+import '../services/notification_service.dart';
 
 class CategoriesScreen extends StatefulWidget {
   const CategoriesScreen({super.key});
@@ -37,9 +39,41 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
 
         actions: [
           IconButton(
+            icon: const Icon(Icons.favorite),
+            tooltip: 'Favorites',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const FavoritesScreen(),
+                ),
+              );
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.notifications),
+            tooltip: 'Recipe of the Day',
+            onPressed: () async {
+              final randomMeal = await apiService.getRandomMeal();
+
+              if (!mounted) return;
+
+              if (randomMeal != null) {
+                await NotificationService.scheduleDailyReminder(randomMeal.name);
+
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      'Today\'s recipe: ${randomMeal.name}',
+                    ),
+                  ),
+                );
+              }
+            },
+          ),
+          IconButton(
             icon: const Icon(Icons.shuffle),
             tooltip: 'Random Recipe',
-
             onPressed: () async {
               final randomMeal = await apiService.getRandomMeal();
 
